@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transforma DataLab · UNAD Zona Caribe · PI179ZCARECBTIECEDU2026</title>
+<meta name="description" content="Portal oficial del proyecto de investigación Transforma DataLab. Programa formativo en pensamiento computacional y ciencia de datos con estudiantes de educación media de Luruaco, Atlántico. Universidad Nacional Abierta y a Distancia — UNAD Zona Caribe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════
+   TRANSFORMA DATALAB — Sistema de diseño cartográfico
+   Tinta de plano · Papel de levantamiento · Magenta de geodesia
+   ═══════════════════════════════════════════════════════════ */
+
+:root{
+  /* Campo y tinta */
+  --ink:        #0E2233;
+  --ink-2:      #1B3A55;
+  --field:      #EDF1F3;
+  --field-2:    #E2E8EC;
+  --surface:    #FFFFFF;
+
+  /* Marcadores */
+  --water:      #0F7A6B;
+  --water-lt:   #DCEFEA;
+  --datum:      #B5195A;
+  --datum-lt:   #FBE7EF;
+  --contour:    #8A9BA8;
+  --contour-lt: #C9D4DB;
+
+  /* Texto */
+  --tx:         #0E2233;
+  --tx-2:       #4A5D6C;
+  --tx-3:       #7C8C99;
+  --tx-inv:     #EDF1F3;
+
+  /* Métrica */
+  --max:        1220px;
+  --gut:        clamp(1.25rem, 4vw, 3rem);
+  --r:          3px;
+
+  /* Tipo */
+  --f-disp:     'Archivo', system-ui, sans-serif;
+  --f-body:     'Source Serif 4', Georgia, serif;
+  --f-mono:     'JetBrains Mono', ui-monospace, monospace;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+
+html{scroll-behavior:smooth; -webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
+
+body{
+  margin:0;
+  background:var(--field);
+  color:var(--tx);
+  font-family:var(--f-body);
+  font-size:1.0625rem;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ── Utilidades ────────────────────────────────────── */
+.wrap{max-width:var(--max);margin-inline:auto;padding-inline:var(--gut)}
+.skip{
+  position:absolute;left:-9999px;top:0;z-index:999;
+  background:var(--datum);color:#fff;padding:.75rem 1.25rem;
+  font-family:var(--f-mono);font-size:.8125rem;text-decoration:none;
+}
+.skip:focus{left:0}
+
+:focus-visible{outline:2.5px solid var(--datum);outline-offset:3px;border-radius:2px}
+
+.eyebrow{
+  font-family:var(--f-mono);font-size:.6875rem;font-weight:500;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--tx-3);
+  display:flex;align-items:center;gap:.6rem;margin:0 0 1rem;
+}
+.eyebrow::before{
+  content:'';width:1.75rem;height:1px;background:var(--datum);flex:none;
+}
+.eyebrow--inv{color:var(--contour)}
+
+h1,h2,h3,h4{font-family:var(--f-disp);font-weight:700;letter-spacing:-.022em;line-height:1.1;margin:0 0 .6em}
+h2{font-size:clamp(1.6rem,3.4vw,2.4rem)}
+h3{font-size:clamp(1.15rem,2vw,1.4rem);letter-spacing:-.014em}
+h4{font-size:1rem;letter-spacing:-.008em}
+p{margin:0 0 1.1em;max-width:68ch}
+a{color:var(--water);text-underline-offset:.2em}
+
+.lead{font-size:clamp(1.06rem,1.5vw,1.22rem);color:var(--tx-2);line-height:1.62}
+
+/* ── Barra superior ────────────────────────────────── */
+.topbar{
+  background:var(--ink);color:var(--contour);
+  font-family:var(--f-mono);font-size:.6875rem;letter-spacing:.06em;
+  padding:.5rem 0;
+}
+.topbar__in{display:flex;gap:1.5rem;justify-content:space-between;flex-wrap:wrap;align-items:center}
+.topbar__coord{color:var(--datum);font-weight:500}
+
+/* ── Cabecera / navegación ─────────────────────────── */
+.hd{
+  position:sticky;top:0;z-index:50;
+  background:rgba(237,241,243,.93);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--contour-lt);
+}
+.hd__in{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:68px}
+.brand{display:flex;align-items:center;gap:.75rem;text-decoration:none;color:var(--ink)}
+.brand__mk{
+  width:34px;height:34px;flex:none;border:1.5px solid var(--ink);
+  display:grid;place-items:center;position:relative;
+}
+.brand__mk::before{content:'';position:absolute;inset:6px;border:1px solid var(--datum);border-radius:50%}
+.brand__mk::after{content:'';position:absolute;width:2px;height:2px;background:var(--datum);border-radius:50%}
+.brand__tx{display:flex;flex-direction:column;line-height:1.05}
+.brand__n{font-family:var(--f-disp);font-weight:800;font-size:1.02rem;letter-spacing:-.03em}
+.brand__s{font-family:var(--f-mono);font-size:.5625rem;letter-spacing:.14em;color:var(--tx-3);text-transform:uppercase}
+
+.nav{display:flex;gap:.15rem;align-items:center}
+.nav__b{
+  font-family:var(--f-mono);font-size:.72rem;letter-spacing:.05em;
+  background:none;border:0;color:var(--tx-2);padding:.5rem .7rem;
+  cursor:pointer;border-radius:var(--r);text-transform:uppercase;
+  transition:color .15s,background .15s;white-space:nowrap;
+}
+.nav__b:hover{color:var(--ink);background:var(--field-2)}
+.nav__b[aria-current="page"]{color:var(--datum);font-weight:700;background:var(--datum-lt)}
+
+.burger{display:none;background:none;border:1.5px solid var(--contour);border-radius:var(--r);width:40px;height:38px;cursor:pointer;flex-direction:column;gap:4px;align-items:center;justify-content:center}
+.burger span{width:17px;height:1.5px;background:var(--ink);transition:transform .2s}
+
+@media(max-width:1020px){
+  .burger{display:flex}
+  .nav{
+    position:absolute;top:100%;left:0;right:0;background:var(--surface);
+    flex-direction:column;align-items:stretch;padding:.5rem;gap:.1rem;
+    border-bottom:1px solid var(--contour-lt);
+    box-shadow:0 12px 28px rgba(14,34,51,.1);
+    display:none;
+  }
+  .nav.open{display:flex}
+  .nav__b{text-align:left;padding:.7rem .8rem;font-size:.78rem}
+}
+
+/* ── Vistas ─────────────────────────────────────────── */
+.view{display:none}
+.view.active{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.sec{padding:clamp(3rem,7vw,5.5rem) 0;border-top:1px solid var(--contour-lt)}
+.sec:first-child{border-top:0}
+.sec--ink{background:var(--ink);color:var(--tx-inv);border-top:0}
+.sec--ink h2,.sec--ink h3{color:#fff}
+.sec--ink p{color:var(--contour-lt)}
+.sec--pap{background:var(--surface)}
+
+/* ═══ HERO — plano cartográfico ═══════════════════════ */
+.hero{background:var(--ink);color:var(--tx-inv);position:relative;overflow:hidden}
+.hero__in{
+  display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(2rem,5vw,4rem);
+  align-items:center;padding:clamp(3rem,7vw,5.5rem) 0;
+}
+@media(max-width:900px){.hero__in{grid-template-columns:1fr;gap:2.5rem}}
+
+.hero__ttl{
+  font-size:clamp(2.1rem,5.6vw,3.85rem);font-weight:800;letter-spacing:-.038em;
+  line-height:1.02;color:#fff;margin:0 0 1.2rem;
+}
+.hero__ttl em{font-style:normal;color:var(--datum);position:relative;white-space:nowrap}
+.hero__ttl em::after{
+  content:'';position:absolute;left:0;right:0;bottom:.06em;height:3px;
+  background:var(--datum);opacity:.35;
+}
+.hero__lead{color:var(--contour-lt);font-size:clamp(1rem,1.6vw,1.16rem);max-width:52ch;margin-bottom:2rem}
+
+.hero__stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid rgba(201,212,219,.22)}
+@media(max-width:560px){.hero__stats{grid-template-columns:repeat(2,1fr)}}
+.stat{padding:1.1rem .9rem 1.1rem 0;border-right:1px solid rgba(201,212,219,.16)}
+.stat:last-child{border-right:0}
+.stat__n{font-family:var(--f-disp);font-size:clamp(1.6rem,3vw,2.15rem);font-weight:800;color:#fff;letter-spacing:-.03em;line-height:1}
+.stat__l{font-family:var(--f-mono);font-size:.625rem;letter-spacing:.11em;text-transform:uppercase;color:var(--contour);margin-top:.4rem;display:block}
+
+/* Plano SVG */
+.plot{width:100%;height:auto;display:block}
+.plot__grid line{stroke:rgba(201,212,219,.13);stroke-width:1}
+.plot__contour{fill:none;stroke:rgba(15,122,107,.42);stroke-width:1.4}
+.plot__contour--d{stroke:rgba(201,212,219,.18)}
+.plot__lbl{font-family:var(--f-mono);font-size:8px;fill:var(--contour);letter-spacing:.08em}
+.plot__mk{cursor:pointer}
+.plot__mk circle{transition:r .25s ease}
+.plot__mk:hover circle.ring{r:17}
+.plot__mkl{font-family:var(--f-mono);font-size:9px;font-weight:500;fill:#fff;letter-spacing:.04em}
+.plot__mkv{font-family:var(--f-disp);font-size:12px;font-weight:700;fill:var(--datum)}
+
+.draw{stroke-dasharray:1200;stroke-dashoffset:1200;animation:draw 2.2s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.pop{opacity:0;animation:pop .5s cubic-bezier(.34,1.56,.64,1) forwards}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){
+  .draw{stroke-dashoffset:0;animation:none}
+  .pop{opacity:1;animation:none}
+}
+
+/* ── Rejilla de tarjetas ───────────────────────────── */
+.grid{display:grid;gap:1.5rem}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(265px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
+
+.card{
+  background:var(--surface);border:1px solid var(--contour-lt);
+  border-radius:var(--r);padding:1.6rem;position:relative;
+  transition:border-color .18s,transform .18s,box-shadow .18s;
+}
+.card:hover{border-color:var(--water);transform:translateY(-2px);box-shadow:0 8px 22px rgba(14,34,51,.07)}
+.card__ix{
+  font-family:var(--f-mono);font-size:.625rem;letter-spacing:.14em;
+  color:var(--datum);font-weight:700;display:block;margin-bottom:.7rem;
+}
+.card p{font-size:.9375rem;color:var(--tx-2);margin-bottom:0}
+.card h3{margin-bottom:.5rem}
+
+/* ── Módulos ───────────────────────────────────────── */
+.mods{display:grid;grid-template-columns:290px 1fr;gap:2rem;align-items:start}
+@media(max-width:880px){.mods{grid-template-columns:1fr}}
+
+.mlist{display:flex;flex-direction:column;gap:.4rem;position:sticky;top:88px}
+@media(max-width:880px){.mlist{position:static;flex-direction:row;overflow-x:auto;padding-bottom:.5rem}}
+
+.mtab{
+  display:flex;align-items:center;gap:.85rem;width:100%;text-align:left;
+  background:var(--surface);border:1px solid var(--contour-lt);border-radius:var(--r);
+  padding:.85rem 1rem;cursor:pointer;transition:all .18s;font-family:inherit;
+}
+.mtab:hover{border-color:var(--water)}
+.mtab[aria-selected="true"]{background:var(--ink);border-color:var(--ink)}
+.mtab[aria-selected="true"] .mtab__n{color:#fff}
+.mtab[aria-selected="true"] .mtab__t{color:var(--contour-lt)}
+.mtab[aria-selected="true"] .mtab__d{background:var(--datum);color:#fff;border-color:var(--datum)}
+.mtab__d{
+  width:30px;height:30px;flex:none;border:1.5px solid var(--contour);border-radius:50%;
+  display:grid;place-items:center;font-family:var(--f-mono);font-size:.75rem;font-weight:700;color:var(--tx-2);
+}
+.mtab__n{font-family:var(--f-disp);font-weight:700;font-size:.9rem;letter-spacing:-.01em;display:block;line-height:1.2}
+.mtab__t{font-family:var(--f-mono);font-size:.5875rem;letter-spacing:.09em;color:var(--tx-3);text-transform:uppercase;margin-top:.2rem;display:block}
+
+.mpan{display:none}
+.mpan.active{display:block;animation:fade .3s ease}
+.mhead{border-left:3px solid var(--datum);padding-left:1.25rem;margin-bottom:1.75rem}
+.mhead h3{font-size:clamp(1.35rem,2.6vw,1.75rem);margin-bottom:.35rem}
+.mhead__m{font-family:var(--f-mono);font-size:.6875rem;letter-spacing:.1em;color:var(--tx-3);text-transform:uppercase}
+
+.chal{
+  background:var(--datum-lt);border:1px solid rgba(181,25,90,.2);border-radius:var(--r);
+  padding:1.2rem 1.35rem;margin-bottom:1.75rem;
+}
+.chal__l{font-family:var(--f-mono);font-size:.625rem;letter-spacing:.14em;color:var(--datum);font-weight:700;text-transform:uppercase;display:block;margin-bottom:.4rem}
+.chal p{margin:0;font-size:1rem;color:var(--ink);font-weight:600;font-family:var(--f-disp);letter-spacing:-.01em;line-height:1.4}
+
+.ras{list-style:none;padding:0;margin:0 0 1.75rem;display:flex;flex-direction:column;gap:.55rem}
+.ra{display:flex;gap:.85rem;align-items:flex-start;background:var(--surface);border:1px solid var(--contour-lt);border-radius:var(--r);padding:.85rem 1rem}
+.ra__c{font-family:var(--f-mono);font-size:.6875rem;font-weight:700;color:var(--water);flex:none;padding-top:.12rem;letter-spacing:.02em}
+.ra span:last-child{font-size:.9375rem;color:var(--tx-2);line-height:1.5}
+
+.phz{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;margin-bottom:1.75rem}
+@media(max-width:700px){.phz{grid-template-columns:repeat(2,1fr)}}
+.ph{background:var(--surface);border:1px solid var(--contour-lt);border-radius:var(--r);padding:.85rem .7rem;text-align:center}
+.ph__n{font-family:var(--f-mono);font-size:.625rem;color:var(--datum);font-weight:700;display:block;margin-bottom:.35rem}
+.ph__t{font-family:var(--f-disp);font-size:.78rem;font-weight:700;letter-spacing:-.01em;display:block;line-height:1.25}
+.ph__s{font-family:var(--f-mono);font-size:.5625rem;color:var(--tx-3);margin-top:.3rem;display:block}
+
+.tools{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1.75rem}
+.tool{font-family:var(--f-mono);font-size:.6875rem;background:var(--water-lt);color:var(--water);border:1px solid rgba(15,122,107,.24);border-radius:100px;padding:.32rem .8rem;letter-spacing:.02em}
+
+/* ── Descargas ─────────────────────────────────────── */
+.dls{display:flex;flex-direction:column;gap:.5rem}
+.dl{
+  display:flex;align-items:center;gap:1rem;background:var(--surface);
+  border:1px solid var(--contour-lt);border-radius:var(--r);padding:.9rem 1.1rem;
+  text-decoration:none;color:inherit;transition:all .18s;
+}
+.dl:hover{border-color:var(--datum);background:var(--datum-lt)}
+.dl__t{font-family:var(--f-mono);font-size:.5875rem;font-weight:700;letter-spacing:.09em;color:#fff;background:var(--ink);padding:.28rem .5rem;border-radius:2px;flex:none;min-width:46px;text-align:center}
+.dl__n{font-family:var(--f-disp);font-weight:600;font-size:.9375rem;letter-spacing:-.008em;display:block;line-height:1.3}
+.dl__m{font-family:var(--f-mono);font-size:.625rem;color:var(--tx-3);margin-top:.2rem;display:block}
+.dl__a{margin-left:auto;font-family:var(--f-mono);font-size:1.1rem;color:var(--contour);flex:none}
+.dl:hover .dl__a{color:var(--datum)}
+
+/* ── Filtros ───────────────────────────────────────── */
+.filts{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1.75rem}
+.filt{
+  font-family:var(--f-mono);font-size:.6875rem;letter-spacing:.05em;text-transform:uppercase;
+  background:var(--surface);border:1px solid var(--contour-lt);border-radius:100px;
+  padding:.42rem .95rem;cursor:pointer;color:var(--tx-2);transition:all .16s;
+}
+.filt:hover{border-color:var(--water);color:var(--water)}
+.filt[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* ── Datos / barras ────────────────────────────────── */
+.bars{display:flex;flex-direction:column;gap:1.1rem}
+.bar__h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.4rem;gap:1rem}
+.bar__n{font-family:var(--f-disp);font-weight:600;font-size:.9375rem;letter-spacing:-.008em}
+.bar__v{font-family:var(--f-mono);font-size:.8125rem;font-weight:700;color:var(--water);flex:none}
+.bar__tr{height:9px;background:var(--field-2);border-radius:100px;overflow:hidden}
+.bar__fl{height:100%;background:var(--water);border-radius:100px;width:0;transition:width 1.1s cubic-bezier(.16,1,.3,1)}
+.bar__fl.crit{background:var(--datum)}
+.bar__c{font-family:var(--f-mono);font-size:.625rem;color:var(--tx-3);margin-top:.3rem;display:block}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1px;background:var(--contour-lt);border:1px solid var(--contour-lt);border-radius:var(--r);overflow:hidden}
+.kpi{background:var(--surface);padding:1.35rem 1.2rem}
+.kpi__n{font-family:var(--f-disp);font-size:2rem;font-weight:800;letter-spacing:-.035em;line-height:1;color:var(--ink)}
+.kpi__n.dt{color:var(--datum)}
+.kpi__l{font-family:var(--f-mono);font-size:.625rem;letter-spacing:.1em;text-transform:uppercase;color:var(--tx-3);margin-top:.5rem;display:block;line-height:1.4}
+
+/* ── Cronograma ────────────────────────────────────── */
+.tl{position:relative;padding-left:2rem}
+.tl::before{content:'';position:absolute;left:7px;top:.5rem;bottom:.5rem;width:1px;background:var(--contour-lt)}
+.tl__i{position:relative;padding-bottom:1.6rem}
+.tl__i:last-child{padding-bottom:0}
+.tl__i::before{
+  content:'';position:absolute;left:-2rem;top:.42rem;width:15px;height:15px;
+  border:2px solid var(--contour);border-radius:50%;background:var(--field);
+}
+.tl__i.now::before{border-color:var(--datum);background:var(--datum);box-shadow:0 0 0 4px var(--datum-lt)}
+.tl__d{font-family:var(--f-mono);font-size:.625rem;letter-spacing:.11em;text-transform:uppercase;color:var(--datum);font-weight:700;display:block;margin-bottom:.2rem}
+.tl__t{font-family:var(--f-disp);font-weight:700;font-size:1rem;letter-spacing:-.012em;display:block;margin-bottom:.2rem}
+.tl__x{font-size:.9rem;color:var(--tx-2);margin:0}
+
+/* ── Equipo ────────────────────────────────────────── */
+.pers{background:var(--surface);border:1px solid var(--contour-lt);border-radius:var(--r);padding:1.5rem;transition:border-color .18s}
+.pers:hover{border-color:var(--water)}
+.pers__av{
+  width:52px;height:52px;border-radius:50%;background:var(--ink);color:#fff;
+  display:grid;place-items:center;font-family:var(--f-disp);font-weight:700;font-size:1.05rem;
+  margin-bottom:1rem;letter-spacing:-.02em;
+}
+.pers__av.dt{background:var(--datum)}
+.pers__n{font-family:var(--f-disp);font-weight:700;font-size:1.02rem;letter-spacing:-.015em;margin:0 0 .25rem}
+.pers__r{font-family:var(--f-mono);font-size:.625rem;letter-spacing:.08em;text-transform:uppercase;color:var(--datum);display:block;margin-bottom:.7rem}
+.pers__x{font-size:.875rem;color:var(--tx-2);margin:0}
+
+/* ── Galería ───────────────────────────────────────── */
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem}
+.gi{
+  aspect-ratio:4/3;background:var(--ink-2);border-radius:var(--r);position:relative;
+  overflow:hidden;display:grid;place-items:center;border:1px solid var(--contour-lt);
+}
+.gi::after{
+  content:attr(data-cap);position:absolute;left:0;right:0;bottom:0;
+  background:linear-gradient(transparent,rgba(14,34,51,.94));color:#fff;
+  font-family:var(--f-mono);font-size:.6875rem;padding:2rem .9rem .8rem;line-height:1.4;
+}
+.gi__ph{font-family:var(--f-mono);font-size:.6875rem;color:var(--contour);letter-spacing:.1em}
+
+/* ── Formulario ────────────────────────────────────── */
+.form{display:grid;gap:1.1rem;max-width:620px}
+.fr{display:grid;gap:.4rem}
+.fr label{font-family:var(--f-mono);font-size:.6875rem;letter-spacing:.09em;text-transform:uppercase;color:var(--tx-2);font-weight:500}
+.fr input,.fr select,.fr textarea{
+  font-family:var(--f-body);font-size:1rem;padding:.75rem .9rem;
+  border:1px solid var(--contour);border-radius:var(--r);background:var(--surface);
+  color:var(--tx);width:100%;transition:border-color .16s;
+}
+.fr input:focus,.fr select:focus,.fr textarea:focus{border-color:var(--water);outline:none;box-shadow:0 0 0 3px var(--water-lt)}
+.fr textarea{resize:vertical;min-height:120px;font-family:var(--f-body)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}
+@media(max-width:600px){.f2{grid-template-columns:1fr}}
+
+.btn{
+  font-family:var(--f-mono);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;font-weight:500;
+  background:var(--ink);color:#fff;border:1.5px solid var(--ink);border-radius:var(--r);
+  padding:.8rem 1.6rem;cursor:pointer;transition:all .18s;text-decoration:none;display:inline-block;
+}
+.btn:hover{background:var(--datum);border-color:var(--datum)}
+.btn--o{background:transparent;color:var(--ink)}
+.btn--o:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn--inv{background:var(--datum);border-color:var(--datum)}
+.btn--inv:hover{background:#fff;color:var(--ink);border-color:#fff}
+
+.note{
+  padding:.9rem 1.1rem;border-radius:var(--r);font-family:var(--f-mono);font-size:.75rem;
+  background:var(--water-lt);border:1px solid rgba(15,122,107,.28);color:var(--water);
+  display:none;line-height:1.5;
+}
+.note.show{display:block;animation:fade .3s ease}
+
+/* ── Pie ───────────────────────────────────────────── */
+.ft{background:var(--ink);color:var(--contour);padding:3.5rem 0 1.5rem}
+.ft__g{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:2.5rem;padding-bottom:2.5rem;border-bottom:1px solid rgba(201,212,219,.14)}
+@media(max-width:820px){.ft__g{grid-template-columns:1fr;gap:2rem}}
+.ft h4{color:#fff;font-family:var(--f-mono);font-size:.6875rem;letter-spacing:.13em;text-transform:uppercase;font-weight:500;margin-bottom:1rem}
+.ft p{font-size:.9rem;color:var(--contour);max-width:44ch;margin-bottom:1rem}
+.ft ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.5rem}
+.ft a{color:var(--contour);text-decoration:none;font-size:.875rem;transition:color .15s}
+.ft a:hover{color:#fff}
+.ft__b{padding-top:1.5rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-family:var(--f-mono);font-size:.625rem;letter-spacing:.06em;color:var(--tx-3)}
+.socs{display:flex;gap:.5rem;margin-top:1rem}
+.soc{
+  width:34px;height:34px;border:1px solid rgba(201,212,219,.28);border-radius:var(--r);
+  display:grid;place-items:center;color:var(--contour);text-decoration:none;
+  font-family:var(--f-mono);font-size:.6875rem;font-weight:700;transition:all .18s;
+}
+.soc:hover{background:var(--datum);border-color:var(--datum);color:#fff}
+
+/* ── Cobertura ─────────────────────────────────────── */
+.terr{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;align-items:center}
+@media(max-width:860px){.terr{grid-template-columns:1fr}}
+.tmap{width:100%;height:auto;border:1px solid var(--contour-lt);border-radius:var(--r);background:var(--surface);display:block}
+.tmap__reg{fill:var(--field-2);stroke:var(--contour);stroke-width:1}
+.tmap__pt{fill:var(--datum)}
+.tmap__ring{fill:none;stroke:var(--datum);stroke-width:1.5;opacity:.4}
+.tmap__lb{font-family:var(--f-mono);font-size:9px;fill:var(--ink);font-weight:500}
+.tmap__sub{font-family:var(--f-mono);font-size:7px;fill:var(--tx-3)}
+
+.inst{display:flex;gap:1rem;align-items:flex-start;padding:1.15rem 0;border-bottom:1px solid var(--contour-lt)}
+.inst:last-child{border-bottom:0}
+.inst__d{width:9px;height:9px;border-radius:50%;background:var(--datum);flex:none;margin-top:.5rem}
+.inst__n{font-family:var(--f-disp);font-weight:700;font-size:.98rem;letter-spacing:-.012em;margin:0 0 .2rem}
+.inst__x{font-size:.875rem;color:var(--tx-2);margin:0}
+
+/* ── Publicaciones ─────────────────────────────────── */
+.pub{background:var(--surface);border:1px solid var(--contour-lt);border-radius:var(--r);padding:1.5rem;border-left:3px solid var(--water)}
+.pub.chap{border-left-color:var(--datum)}
+.pub__t{font-family:var(--f-mono);font-size:.5875rem;letter-spacing:.12em;text-transform:uppercase;color:var(--water);font-weight:700;display:block;margin-bottom:.6rem}
+.pub.chap .pub__t{color:var(--datum)}
+.pub__n{font-family:var(--f-disp);font-weight:700;font-size:1.02rem;letter-spacing:-.015em;line-height:1.3;margin:0 0 .55rem}
+.pub__a{font-size:.875rem;color:var(--tx-2);margin:0 0 .8rem;font-style:italic}
+.pub__s{font-family:var(--f-mono);font-size:.625rem;color:var(--tx-3);letter-spacing:.05em}
+
+/* ── Noticias ──────────────────────────────────────── */
+.news{display:flex;flex-direction:column}
+.nw{display:grid;grid-template-columns:96px 1fr;gap:1.5rem;padding:1.5rem 0;border-bottom:1px solid var(--contour-lt);align-items:start}
+.nw:first-child{padding-top:0}
+@media(max-width:600px){.nw{grid-template-columns:1fr;gap:.5rem}}
+.nw__d{font-family:var(--f-mono);font-size:.6875rem;letter-spacing:.06em;color:var(--datum);font-weight:700;padding-top:.15rem}
+.nw__t{font-family:var(--f-disp);font-weight:700;font-size:1.02rem;letter-spacing:-.015em;margin:0 0 .4rem;line-height:1.3}
+.nw__x{font-size:.9375rem;color:var(--tx-2);margin:0}
+
+.hr{height:1px;background:var(--contour-lt);border:0;margin:2.5rem 0}
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main">Saltar al contenido principal</a>
+
+<!-- ═══ BARRA SUPERIOR ═══ -->
+<div class="topbar">
+  <div class="wrap topbar__in">
+    <span>Universidad Nacional Abierta y a Distancia — UNAD · Zona Caribe · CCAV Puerto Colombia</span>
+    <span class="topbar__coord">10°36′N 75°09′O · Luruaco, Atlántico</span>
+  </div>
+</div>
+
+<!-- ═══ CABECERA ═══ -->
+<header class="hd">
+  <div class="wrap hd__in">
+    <a class="brand" href="#inicio" data-go="inicio">
+      <span class="brand__mk" aria-hidden="true"></span>
+      <span class="brand__tx">
+        <span class="brand__n">Transforma DataLab</span>
+        <span class="brand__s">PI179ZCARECBTIECEDU2026</span>
+      </span>
+    </a>
+    <button class="burger" id="burger" aria-label="Abrir menú de navegación" aria-expanded="false" aria-controls="nav">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="nav" id="nav" aria-label="Navegación principal">
+      <button class="nav__b" data-go="inicio" aria-current="page">Inicio</button>
+      <button class="nav__b" data-go="programa">Programa</button>
+      <button class="nav__b" data-go="recursos">Recursos</button>
+      <button class="nav__b" data-go="resultados">Resultados</button>
+      <button class="nav__b" data-go="publicaciones">Publicaciones</button>
+      <button class="nav__b" data-go="territorio">Territorio</button>
+      <button class="nav__b" data-go="equipo">Equipo</button>
+      <button class="nav__b" data-go="contacto">Contacto</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- INICIO                                              -->
+<!-- ══════════════════════════════════════════════════ -->
+<section class="view active" id="v-inicio" aria-labelledby="h-inicio">
+
+  <div class="hero">
+    <div class="wrap hero__in">
+      <div>
+        <p class="eyebrow eyebrow--inv">Convocatoria N.° 14 UNAD 2025 · Grupo GIUC · Semillero PAE</p>
+        <h1 class="hero__ttl" id="h-inicio">El territorio también <em>se lee con datos</em>.</h1>
+        <p class="hero__lead">Veintidós estudiantes de grado 10.° en Luruaco, Atlántico, aprenden pensamiento computacional y ciencia de datos investigando los problemas reales de su municipio. El celular que ya tienen en el bolsillo se convierte en instrumento de investigación territorial.</p>
+        <div style="display:flex;gap:.7rem;flex-wrap:wrap;margin-bottom:2.2rem">
+          <button class="btn btn--inv" data-go="programa">Ver el programa formativo</button>
+          <button class="btn" style="background:transparent;border-color:rgba(201,212,219,.4);color:#EDF1F3" data-go="recursos">Descargar materiales</button>
+        </div>
+        <div class="hero__stats">
+          <div class="stat"><span class="stat__n">22</span><span class="stat__l">Estudiantes</span></div>
+          <div class="stat"><span class="stat__n">5</span><span class="stat__l">Módulos</span></div>
+          <div class="stat"><span class="stat__n">25</span><span class="stat__l">Talleres ABD</span></div>
+          <div class="stat"><span class="stat__n">7</span><span class="stat__l">Meses</span></div>
+        </div>
+      </div>
+
+      <!-- ══ ELEMENTO FIRMA: plano que se traza ══ -->
+      <div>
+        <svg class="plot" viewBox="0 0 460 400" role="img" aria-labelledby="plot-t plot-d">
+          <title id="plot-t">Plano diagnóstico de las cinco dimensiones evaluadas</title>
+          <desc id="plot-d">Representación cartográfica de los resultados del diagnóstico inicial. Competencias Digitales 68,3 por ciento. Habilidades Investigativas 66,1 por ciento. Pensamiento Computacional 66,5 por ciento. Ciencia de Datos 57,5 por ciento, la brecha más crítica. Liderazgo y Participación 67,1 por ciento.</desc>
+
+          <g class="plot__grid">
+            <line x1="0" y1="50" x2="460" y2="50"/><line x1="0" y1="110" x2="460" y2="110"/>
+            <line x1="0" y1="170" x2="460" y2="170"/><line x1="0" y1="230" x2="460" y2="230"/>
+            <line x1="0" y1="290" x2="460" y2="290"/><line x1="0" y1="350" x2="460" y2="350"/>
+            <line x1="60" y1="0" x2="60" y2="400"/><line x1="140" y1="0" x2="140" y2="400"/>
+            <line x1="220" y1="0" x2="220" y2="400"/><line x1="300" y1="0" x2="300" y2="400"/>
+            <line x1="380" y1="0" x2="380" y2="400"/>
+          </g>
+
+          <path class="plot__contour--d plot__contour draw" style="animation-delay:.1s" d="M20 340 Q90 300 150 322 T280 300 Q360 285 440 305"/>
+          <path class="plot__contour draw" style="animation-delay:.35s" d="M30 268 Q100 224 172 248 T300 222 Q378 208 442 232"/>
+          <path class="plot__contour--d plot__contour draw" style="animation-delay:.6s" d="M18 196 Q96 152 168 178 T296 148 Q370 134 444 160"/>
+          <path class="plot__contour draw" style="animation-delay:.85s" d="M28 122 Q104 80 176 106 T304 76 Q376 62 440 88"/>
+
+          <text class="plot__lbl" x="4" y="392">N 10°36′</text>
+          <text class="plot__lbl" x="392" y="392">O 75°09′</text>
+          <text class="plot__lbl" x="4" y="14">DIAGNÓSTICO I₁ · n=22</text>
+
+          <!-- Marcadores de dimensión -->
+          <g class="plot__mk pop" style="animation-delay:1.2s" transform="translate(66,270)">
+            <circle class="ring" r="13" fill="none" stroke="#0F7A6B" stroke-width="1.5" opacity=".55"/>
+            <circle r="4.5" fill="#0F7A6B"/>
+            <text class="plot__mkl" x="0" y="-22" text-anchor="middle">DIM A</text>
+            <text class="plot__mkv" x="0" y="32" text-anchor="middle" fill="#0F7A6B">68,3%</text>
+          </g>
+          <g class="plot__mk pop" style="animation-delay:1.4s" transform="translate(154,296)">
+            <circle class="ring" r="13" fill="none" stroke="#0F7A6B" stroke-width="1.5" opacity=".55"/>
+            <circle r="4.5" fill="#0F7A6B"/>
+            <text class="plot__mkl" x="0" y="-22" text-anchor="middle">DIM B</text>
+            <text class="plot__mkv" x="0" y="32" text-anchor="middle" fill="#0F7A6B">66,1%</text>
+          </g>
+          <g class="plot__mk pop" style="animation-delay:1.6s" transform="translate(242,288)">
+            <circle class="ring" r="13" fill="none" stroke="#0F7A6B" stroke-width="1.5" opacity=".55"/>
+            <circle r="4.5" fill="#0F7A6B"/>
+            <text class="plot__mkl" x="0" y="-22" text-anchor="middle">DIM C</text>
+            <text class="plot__mkv" x="0" y="32" text-anchor="middle" fill="#0F7A6B">66,5%</text>
+          </g>
+          <!-- Punto de referencia: la brecha crítica -->
+          <g class="plot__mk pop" style="animation-delay:1.8s" transform="translate(330,340)">
+            <circle class="ring" r="18" fill="none" stroke="#B5195A" stroke-width="1.5" opacity=".5"/>
+            <circle r="11" fill="none" stroke="#B5195A" stroke-width="1"/>
+            <circle r="5.5" fill="#B5195A"/>
+            <line x1="-24" y1="0" x2="-19" y2="0" stroke="#B5195A" stroke-width="1.5"/>
+            <line x1="19" y1="0" x2="24" y2="0" stroke="#B5195A" stroke-width="1.5"/>
+            <line x1="0" y1="-24" x2="0" y2="-19" stroke="#B5195A" stroke-width="1.5"/>
+            <line x1="0" y1="19" x2="0" y2="24" stroke="#B5195A" stroke-width="1.5"/>
+            <text class="plot__mkl" x="0" y="-30" text-anchor="middle" fill="#B5195A">DIM D · BRECHA</text>
+            <text class="plot__mkv" x="0" y="40" text-anchor="middle">57,5%</text>
+          </g>
+          <g class="plot__mk pop" style="animation-delay:2s" transform="translate(414,282)">
+            <circle class="ring" r="13" fill="none" stroke="#0F7A6B" stroke-width="1.5" opacity=".55"/>
+            <circle r="4.5" fill="#0F7A6B"/>
+            <text class="plot__mkl" x="0" y="-22" text-anchor="middle">DIM E</text>
+            <text class="plot__mkv" x="0" y="32" text-anchor="middle" fill="#0F7A6B">67,1%</text>
+          </g>
+        </svg>
+        <p style="font-family:var(--f-mono);font-size:.625rem;color:var(--contour);letter-spacing:.06em;margin:.75rem 0 0;line-height:1.6">Línea base del grupo levantada el 17 de junio de 2026. Puntaje medio global: 162,7 / 250 puntos (65,1%). El punto de referencia marca la Dimensión D, única en nivel Básico.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Presentación -->
+  <div class="sec sec--pap">
+    <div class="wrap">
+      <p class="eyebrow">Presentación</p>
+      <h2>Un laboratorio de datos en una institución sin internet</h2>
+      <div class="grid g2" style="align-items:start">
+        <div>
+          <p class="lead">Transforma DataLab es un proyecto de investigación de la Universidad Nacional Abierta y a Distancia que diseña, implementa y evalúa un programa formativo en pensamiento computacional y ciencia de datos aplicada, dirigido a estudiantes de educación media en contextos de vulnerabilidad del Caribe colombiano.</p>
+          <p>El diagnóstico participativo aplicado en junio de 2026 confirmó lo que la literatura ya anticipaba: la brecha digital de Luruaco no es de acceso a dispositivos —el 77,3% del grupo tiene teléfono inteligente propio— sino de tipo de uso. El 91% nunca ha programado. La ciencia de datos, con 57,5%, es la única dimensión que no alcanza el nivel «En desarrollo».</p>
+          <p>El programa responde con Aprendizaje Basado en Desafíos anclado en Investigación-Acción Participativa: cada grupo elige libremente una problemática de su comunidad —agua, empleo, contaminación, conectividad— y la recorre durante siete meses hasta convertirla en un proyecto de intervención presentado públicamente.</p>
+        </div>
+        <div class="grid" style="gap:1rem">
+          <div class="card">
+            <span class="card__ix">Financiación</span>
+            <h3>Convocatoria N.° 14 UNAD 2025</h3>
+            <p>Proyecto adscrito al Grupo de Investigación en Innovación, Uso y Cultura Tecnológica (GIUC) y al Semillero PAE de la Zona Caribe.</p>
+          </div>
+          <div class="card">
+            <span class="card__ix">Población</span>
+            <h3>Muestra censal · 22 estudiantes</h3>
+            <p>La totalidad del grado 10.° del énfasis en Tecnología de la IE Técnica Agropecuaria de Luruaco. 59,1% mujeres, 40,9% hombres, entre 14 y 18 años.</p>
+          </div>
+          <div class="card">
+            <span class="card__ix">Enfoque</span>
+            <h3>ABD + Investigación-Acción Participativa</h3>
+            <p>Los estudiantes no reciben competencias diseñadas en otro lugar: producen conocimiento situado sobre su propio territorio.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Objetivos -->
+  <div class="sec">
+    <div class="wrap">
+      <p class="eyebrow">Objetivos del proyecto</p>
+      <h2>Qué se propone alcanzar</h2>
+      <div class="card" style="border-left:3px solid var(--datum);margin-bottom:1.5rem">
+        <span class="card__ix">Objetivo general</span>
+        <p style="font-family:var(--f-disp);font-size:1.08rem;font-weight:600;color:var(--ink);letter-spacing:-.012em;line-height:1.45;max-width:none">Diseñar, implementar y evaluar un programa formativo en pensamiento computacional y ciencia de datos, con enfoque de Aprendizaje Basado en Desafíos e Investigación-Acción Participativa, que fortalezca las competencias digitales, investigativas y de liderazgo comunitario en estudiantes de educación media de contextos de vulnerabilidad del Caribe colombiano.</p>
+      </div>
+      <div class="grid g2">
+        <div class="card"><span class="card__ix">Objetivo específico 01</span><p>Caracterizar el nivel inicial de competencias digitales, investigativas, de pensamiento computacional, ciencia de datos y liderazgo del grupo participante mediante instrumentos diagnósticos validados.</p></div>
+        <div class="card"><span class="card__ix">Objetivo específico 02</span><p>Diseñar cinco módulos formativos con metodología ABD, ajustados a las brechas y fortalezas identificadas en el diagnóstico participativo.</p></div>
+        <div class="card"><span class="card__ix">Objetivo específico 03</span><p>Implementar el programa formativo con acompañamiento pedagógico continuo y materiales autodirigidos adaptados a condiciones de conectividad limitada.</p></div>
+        <div class="card"><span class="card__ix">Objetivo específico 04</span><p>Evaluar el impacto del programa sobre las competencias de los participantes mediante seguimiento longitudinal con el instrumento de línea base.</p></div>
+        <div class="card"><span class="card__ix">Objetivo específico 05</span><p>Generar productos de nuevo conocimiento y apropiación social: capítulos de libro, artículos, ponencias y recursos educativos abiertos.</p></div>
+        <div class="card"><span class="card__ix">Objetivo específico 06</span><p>Socializar los proyectos de intervención comunitaria de los estudiantes ante la comunidad educativa y local en la Feria «Voces, Datos y Acción».</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Metodología -->
+  <div class="sec sec--ink">
+    <div class="wrap">
+      <p class="eyebrow eyebrow--inv">Metodología</p>
+      <h2>Cinco fases que se repiten en cada módulo</h2>
+      <p style="max-width:62ch;margin-bottom:2.5rem">El Aprendizaje Basado en Desafíos estructura cada uno de los cinco módulos en la misma secuencia. La espiral de la Investigación-Acción Participativa —planificar, actuar, observar, reflexionar— es estructuralmente isomorfa con este ciclo, lo que permite integrar ambos enfoques en un solo marco.</p>
+      <div class="phz">
+        <div class="ph" style="background:rgba(255,255,255,.04);border-color:rgba(201,212,219,.2)"><span class="ph__n">FASE ①</span><span class="ph__t" style="color:#fff">Gran Idea</span><span class="ph__s">El marco conceptual amplio</span></div>
+        <div class="ph" style="background:rgba(255,255,255,.04);border-color:rgba(201,212,219,.2)"><span class="ph__n">FASE ②</span><span class="ph__t" style="color:#fff">Pregunta Esencial</span><span class="ph__s">Lo que orienta el aprendizaje</span></div>
+        <div class="ph" style="background:rgba(255,255,255,.04);border-color:rgba(201,212,219,.2)"><span class="ph__n">FASE ③</span><span class="ph__t" style="color:#fff">Desafío</span><span class="ph__s">El problema concreto a resolver</span></div>
+        <div class="ph" style="background:rgba(255,255,255,.04);border-color:rgba(201,212,219,.2)"><span class="ph__n">FASE ④</span><span class="ph__t" style="color:#fff">Actividades</span><span class="ph__s">Investigación y construcción</span></div>
+        <div class="ph" style="background:rgba(255,255,255,.04);border-color:rgba(201,212,219,.2)"><span class="ph__n">FASE ⑤</span><span class="ph__t" style="color:#fff">Solución y Acción</span><span class="ph__s">Presentación con impacto real</span></div>
+      </div>
+      <div class="grid g3" style="margin-top:2.5rem">
+        <div style="border-top:1px solid rgba(201,212,219,.22);padding-top:1.2rem">
+          <h4 style="color:#fff">Diseño mixto</h4>
+          <p style="font-size:.9rem">Componente cuantitativo con el Instrumento I₁ (50 ítems Likert) y cualitativo con el I₂ (19 preguntas, análisis temático inductivo).</p>
+        </div>
+        <div style="border-top:1px solid rgba(201,212,219,.22);padding-top:1.2rem">
+          <h4 style="color:#fff">Investigación basada en diseño</h4>
+          <p style="font-size:.9rem">El diseño curricular se concibe como actividad investigativa iterativa que produce conocimiento teórico y práctico simultáneamente.</p>
+        </div>
+        <div style="border-top:1px solid rgba(201,212,219,.22);padding-top:1.2rem">
+          <h4 style="color:#fff">Problemática libre</h4>
+          <p style="font-size:.9rem">Ningún módulo impone un tema. Cada equipo define su propio desafío a partir de las problemáticas que identificó en el diagnóstico.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cronograma + Noticias -->
+  <div class="sec sec--pap">
+    <div class="wrap">
+      <div class="grid g2" style="gap:3rem;align-items:start">
+        <div>
+          <p class="eyebrow">Cronograma general</p>
+          <h2>Siete meses de implementación</h2>
+          <div class="tl" style="margin-top:2rem">
+            <div class="tl__i now"><span class="tl__d">Junio 2026 · Ejecutado</span><span class="tl__t">Taller 0 — Diagnóstico participativo</span><p class="tl__x">Aplicación de los instrumentos I₁, I₂ e I₃ a los 22 participantes. Levantamiento de la línea base.</p></div>
+            <div class="tl__i"><span class="tl__d">Julio 2026 · En curso</span><span class="tl__t">Diseño curricular y validación</span><p class="tl__x">Esquema de desarrollo por módulo, cartilla del Módulo 1 y validación por juicio de expertos.</p></div>
+            <div class="tl__i"><span class="tl__d">Agosto 2026</span><span class="tl__t">Módulo 1 — Competencias Digitales</span><p class="tl__x">Mapa digital colaborativo de una problemática comunitaria elegida por cada grupo.</p></div>
+            <div class="tl__i"><span class="tl__d">Septiembre 2026</span><span class="tl__t">Módulo 2 — Pensamiento Computacional</span><p class="tl__x">Proyecto en Scratch que modela algorítmicamente el problema del grupo.</p></div>
+            <div class="tl__i"><span class="tl__d">Octubre–Noviembre 2026</span><span class="tl__t">Módulo 3 — Ciencia de Datos</span><p class="tl__x">Ciclo completo de datos sobre la problemática propia, del formulario al informe.</p></div>
+            <div class="tl__i"><span class="tl__d">Noviembre–Diciembre 2026</span><span class="tl__t">Módulo 4 — Habilidades Investigativas</span><p class="tl__x">Proyecto de intervención comunitaria piloto sustentado en los datos del Módulo 3.</p></div>
+            <div class="tl__i"><span class="tl__d">Enero–Marzo 2027</span><span class="tl__t">Módulo 5 — Liderazgo y Socialización</span><p class="tl__x">Feria «Voces, Datos y Acción»: socialización pública de los proyectos comunitarios.</p></div>
+          </div>
+        </div>
+        <div>
+          <p class="eyebrow">Noticias y avances</p>
+          <h2>Lo último del proyecto</h2>
+          <div class="news" style="margin-top:2rem">
+            <article class="nw"><span class="nw__d">17 JUL 2026</span><div><h3 class="nw__t">Cartilla del Módulo 1 lista para diseño editorial</h3><p class="nw__x">Se remitió al Grupo Editorial Jussa el contenido completo de la cartilla «Tu Territorio en Datos», junto con las especificaciones para dos pendones de aula.</p></div></article>
+            <article class="nw"><span class="nw__d">08 JUL 2026</span><div><h3 class="nw__t">Capítulo de libro enviado al Sello Editorial UNAD</h3><p class="nw__x">El capítulo documenta el diseño curricular estructural y su fundamentación en los hallazgos del diagnóstico participativo.</p></div></article>
+            <article class="nw"><span class="nw__d">28 JUN 2026</span><div><h3 class="nw__t">Informe de caracterización diagnóstica publicado</h3><p class="nw__x">36 páginas con 12 figuras estadísticas que consolidan la línea base de los 22 participantes y orientan el ajuste de cada módulo.</p></div></article>
+            <article class="nw"><span class="nw__d">17 JUN 2026</span><div><h3 class="nw__t">Taller 0 ejecutado en Luruaco</h3><p class="nw__x">Jornada de diagnóstico participativo con dinámica «La Telaraña Digital», reconocimiento del plantel y aplicación de los tres instrumentos.</p></div></article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- PROGRAMA FORMATIVO                                  -->
+<!-- ══════════════════════════════════════════════════ -->
+<section class="view" id="v-programa" aria-labelledby="h-programa">
+  <div class="sec sec--pap">
+    <div class="wrap">
+      <p class="eyebrow">Programa formativo</p>
+      <h2 id="h-programa">Cinco módulos, veinticinco talleres</h2>
+      <p class="lead" style="margin-bottom:2.5rem">Cada módulo desarrolla una dimensión del diagnóstico y produce un artefacto que alimenta al siguiente. Selecciona un módulo para ver sus resultados de aprendizaje, la secuencia de sesiones y los materiales descargables.</p>
+
+      <div class="mods">
+        <div class="mlist" role="tablist" aria-label="Módulos del programa formativo" id="mlist"></div>
+        <div id="mpans"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- RECURSOS                                            -->
+<!-- ══════════════════════════════════════════════════ -->
+<section class="view" id="v-recursos" aria-labelledby="h-recursos">
+  <div class="sec sec--pap">
+    <div class="wrap">
+      <p class="eyebrow">Repositorio de recursos educativos</p>
+      <h2 id="h-recursos">Todo el material del programa, abierto</h2>
+      <p class="lead" style="margin-bottom:2rem">Cartillas, instrumentos, guías, esquemas curriculares e informes. Todo el material producido por el proyecto está disponible bajo licencia abierta para uso educativo.</p>
+
+      <div class="filts" role="group" aria-label="Filtrar recursos por tipo">
+        <button class="filt" data-f="all" aria-pressed="true">Todos</button>
+        <button class="filt" data-f="cartilla" aria-pressed="false">Cartillas</button>
+        <button class="filt" data-f="instrumento" aria-pressed="false">Instrumentos</button>
+        <button class="filt" data-f="curricular" aria-pressed="false">Diseño curricular</button>
+        <button class="filt" data-f="informe" aria-pressed="false">Informes</button>
+        <button class="filt" data-f="apoyo" aria-pressed="false">Material de apoyo</button>
+      </div>
+
+      <div class="dls" id="reslist"></div>
+
+      <hr class="hr">
+      <div class="card" style="border-left:3px solid var(--water)">
+        <span class="card__ix">Licencia de uso</span>
+        <h3>Recursos educativos abiertos</h3>
+        <p>Los materiales del proyecto Transforma DataLab se publican bajo licencia Creative Commons BY-NC-SA 4.0. Puede copiarlos, adaptarlos y redistribuirlos con fines educativos no comerciales, citando la fuente y compartiendo bajo la misma licencia. Cita sugerida: Gutiérrez Duncan, P. E., Maza Ramírez, L. M., &amp; Ospino Portillo, J. (2026). <em>Transforma DataLab: programa formativo en pensamiento computacional y ciencia de datos</em>. Universidad Nacional Abierta y a Distancia.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- RESULTADOS                                          -->
+<!-- ══════════════════════════════════════════════════ -->
+<section class="view" id="v-resultados" aria-labelledby="h-resultados">
+  <div class="sec sec--pap">
+    <div class="wrap">
+      <p class="eyebrow">Resultados e indicadores</p>
+      <h2 id="h-resultados">Lo que muestran los datos</h2>
+      <p class="lead" style="margin-bottom:2.5rem">Línea base levantada el 17 de junio de 2026 con los 22 participantes. El Instrumento I₁ evalúa cinco dimensiones con 50 ítems tipo Likert sobre un puntaje máximo de 250 puntos.</p>
+
+      <div class="kpis" style="margin-bottom:3rem">
+        <div class="kpi"><div class="kpi__n">162,7</div><span class="kpi__l">Puntaje medio global / 250</span></div>
+        <div class="kpi"><div class="kpi__n">65,1%</div><span class="kpi__l">Del máximo posible</span></div>
+        <div class="kpi"><div class="kpi__n dt">57,5%</div><span class="kpi__l">Ciencia de datos · brecha crítica</span></div>
+        <div class="kpi"><div class="kpi__n">86,4%</div><span class="kpi__l">Motivación alta o muy alta</span></div>
+        <div class="kpi"><div class="kpi__n">28,4</div><span class="kpi__l">Desviación estándar global</span></div>
+      </div>
+
+      <div class="grid g2" style="gap:3rem;align-items:start">
+        <div>
+          <h3>Desempeño por dimensión</h3>
+          <p style="font-size:.9375rem;margin-bottom:1.75rem">La Dimensión D es la única que no alcanza el nivel «En desarrollo». Ningún participante se ubicó en el nivel Inicial.</p>
+          <div class="bars" id="bars"></div>
+        </div>
+        <div>
+          <h3>Hallazgos que reorientaron el diseño</h3>
+          <div class="grid" style="gap:1rem;margin-top:1.5rem">
+            <div class="card"><span class="card__ix">Hallazgo 01</span><h4>Capacidades latentes no formalizadas</h4><p>El ítem de programación visual obtuvo 2,23/5 —el más bajo de la prueba— pero seguir instrucciones paso a paso alcanzó 4,0/5. Piensan algorítmicamente sin haber programado nunca.</p></div>
+            <div class="card"><span class="card__ix">Hallazgo 02</span><h4>La barrera es pedagógica, no de acceso</h4><p>El 50% señala la falta de explicación como su principal dificultad; solo el 18,2% menciona la falta de dispositivos.</p></div>
+            <div class="card"><span class="card__ix">Hallazgo 03</span><h4>Subestimación sistemática</h4><p>El 77,3% se autopercibe como principiante o básico, pero el 63,6% se ubica objetivamente en nivel «En desarrollo» o superior.</p></div>
+            <div class="card" style="border-left:3px solid var(--datum)"><span class="card__ix">Hallazgo 04</span><h4>Pensamiento computacional espontáneo</h4><p>Una estudiante propuso «AquaLuruaco»: un sensor conectado a un bot de WhatsApp que avisa cuándo llega el agua. Conceptualizó un sistema IoT sin formación previa en programación.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <hr class="hr">
+
+      <p class="eyebrow">Productos generados</p>
+      <h3>Evidencias del proyecto a la fecha</h3>
+      <div class="grid g4" style="margin-top:1.5rem">
+        <div class="card"><span class="card__ix">Producto</span><h4>3 instrumentos diagnósticos</h4><p>I₁ Likert de 50 ítems, I₂ mixto de 19 preguntas e I₃ rúbrica de observación de 50 indicadores.</p></div>
+        <div class="card"><span class="card__ix">Producto</span><h4>1 esquema curricular</h4><p>Cinco módulos, 25 resultados de aprendizaje y 25 talleres ABD documentados.</p></div>
+        <div class="card"><span class="card__ix">Producto</span><h4>1 cartilla completa</h4><p>Veinte páginas autodirigidas con cinco bloques conceptuales y rúbricas de evaluación.</p></div>
+        <div class="card"><span class="card__ix">Producto</span><h4>2 productos científicos</h4><p>Un informe de investigación de 36 páginas y un capítulo de libro en evaluación editorial.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- PUBLICACIONES                                       -->
+<!-- ══════════════════════════════════════════════════ -->
+<section class="view" id="v-publicaciones" aria-labelledby="h-pubs">
+  <div class="sec sec--pap">
+    <div class="wrap">
+      <p class="eyebrow">Producción científica</p>
+      <h2 id="h-pubs">Publicaciones y productos de nuevo conocimiento</h2>
+      <p class="lead" style="margin-bottom:2.5rem">El proyecto genera productos de investigación en dos líneas transversales: innovación, tecnologías y transformación digital; e investigación, territorio y comunidad.</p>
+
+      <div class="grid g2">
+        <article class="pub chap">
+          <span class="pub__t">Capítulo de libro · En evaluación</span>
+          <h3 class="pub__n">Pensamiento computacional y ciencia de datos para la transformación social: diseño curricular con aprendizaje basado en desafíos en contextos de vulnerabilidad del Caribe colombiano</h3>
+          <p class="pub__a">Gutiérrez Duncan, P. E., Maza Ramírez, L. M., &amp; Ospino Portillo, J.</p>
+          <p style="font-size:.875rem;color:var(--tx-2)">Documenta el diseño curricular estructural del programa y su fundamentación empírica en el diagnóstico participativo. Veinte páginas, 28 referencias en APA 7.</p>
+          <span class="pub__s">Sello Editorial UNAD · 2026</span>
+        </article>
+
+        <article class="pub">
+          <span class="pub__t">Informe de investigación · Publicado</span>
+          <h3 class="pub__n">Caracterización y análisis diagnóstico de competencias digitales, pensamiento computacional y habilidades investigativas en estudiantes de educación media</h3>
+          <p class="pub__a">Gutiérrez Duncan, P. E. (Investigador Principal)</p>
+          <p style="font-size:.875rem;color:var(--tx-2)">Treinta y seis páginas con doce figuras estadísticas: gráficas circulares, radar de competencias, diagramas de dispersión y diagramas de caja por dimensión.</p>
+          <span class="pub__s">UNAD Zona Caribe · Junio 2026</span>
+        </article>
+
+        <article class="pub">
+          <span class="pub__t">Ponencia · En preparación</span>
+          <h3 class="pub__n">Diseño curricular basado en diagnóstico participativo para el desarrollo del pensamiento computacional en educación media rural</h3>
+          <p class="pub__a">Ospino Portillo, J., Maza Ramírez, L. M., &amp; Gutiérrez Duncan, P. E.</p>
+          <p style="font-size:.875rem;color:var(--tx-2)">Presentación de los hallazgos del diagnóstico y su traducción en decisiones curriculares concretas.</p>
+          <span class="pub__s">Congreso de Innovación Educativa · 2026</span>
+        </article>
+
+        <article class="pub">
+          <span class="pub__t">Recurso educativo abierto · Publicado</span>
+          <h3 class="pub__n">Tu Territorio en Datos: Leer, Documentar y Comunicar — Cartilla autodirigida del Módulo 1</h3>
+          <p class="pub__a">Maza Ramírez, L. M., &amp; Gutiérrez Duncan, P. E.</p>
+          <p style="font-size:.875rem;color:var(--tx-2)">Veinte páginas de material autodirigido con cinco bloques de conceptualización, talleres paso a paso, rúbricas y anexo para trabajo sin conectividad.</p>
+          <span class="pub__s">UNAD · Agosto 2026</span>
+        </article>
+      </div>
+
+      <hr class="hr">
+      <div class="card">
+        <span class="card__ix">Trabajos de grado asociados</span>
+        <h3>Semilleros de investigación</h3>
+        <p>El proyecto vincula a un egresado y a una estudiante del Semillero PAE en calidad de coinvestigadores. Sus trabajos de grado se derivan de los módulos que coordinan: liderazgo y participación comunitaria (Módulo 5) y habilidades investigativas (Módulo 4). Los productos estarán disponibles en este repositorio al momento de su sustentación.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- TERRITORIO                                          -->
+<!-- ══════════════════════════════════════════════════ -->
+<section class="view" id="v-territorio" aria-labelledby="h-terr">
+  <div class="sec sec--pap">
+    <div class="wrap">
+      <p class="eyebrow">Cobertura e impacto</p>
+      <h2 id="h-terr">Dónde ocurre el proyecto</h2>
+      <div class="terr" style="margin-top:2.5rem">
+        <div>
+          <svg class="tmap" viewBox="0 0 400 320" role="img" aria-labelledby="tm-t tm-d">
+            <title id="tm-t">Mapa de cobertura del proyecto en el departamento del Atlántico</title>
+            <desc id="tm-d">Dos sedes de intervención: la Institución Educativa Técnica Agropecuaria en el municipio de Luruaco, sede principal con 22 estudiantes, y el Centro Social Don Bosco en Barranquilla, sede de articulación.</desc>
+            <path class="tmap__reg" d="M95 46 L188 30 L262 58 L316 112 L330 186 L288 254 L206 288 L128 268 L78 202 L66 122 Z"/>
+            <path fill="none" stroke="#8A9BA8" stroke-width=".6" stroke-dasharray="3 3" d="M66 122 L188 138 L206 288 M188 138 L316 112"/>
+            <g transform="translate(272,92)">
+              <circle class="tmap__ring" r="15"/><circle class="tmap__ring" r="9" opacity=".65"/><circle class="tmap__pt" r="4.5"/>
+              <text class="tmap__lb" x="20" y="0">Barranquilla</text>
+              <text class="tmap__sub" x="20" y="12">Centro Social Don Bosco</text>
+              <text class="tmap__sub" x="20" y="23">Sede de articulación</text>
+            </g>
+            <g transform="translate(132,206)">
+              <circle class="tmap__ring" r="22"/><circle class="tmap__ring" r="14" opacity=".6"/><circle class="tmap__pt" r="6"/>
+              <line x1="-28" y1="0" x2="-24" y2="0" stroke="#B5195A" stroke-width="1.5"/>
+              <line x1="24" y1="0" x2="28" y2="0" stroke="#B5195A" stroke-width="1.5"/>
+              <line x1="0" y1="-28" x2="0" y2="-24" stroke="#B5195A" stroke-width="1.5"/>
+              <line x1="0" y1="24" x2="0" y2="28" stroke="#B5195A" stroke-width="1.5"/>
+              <text class="tmap__lb" x="-30" y="46" text-anchor="middle" style="font-weight:700">Luruaco</text>
+              <text class="tmap__sub" x="-30" y="58" text-anchor="middle">IE Técnica Agropecuaria</text>
+              <text class="tmap__sub" x="-30" y="69" text-anchor="middle">Sede principal · 22 estudiantes</text>
+            </g>
+            <text class="tmap__sub" x="14" y="308">DEPARTAMENTO DEL ATLÁNTICO · COLOMBIA</text>
+          </svg>
+        </div>
+        <div>
+          <h3>Instituciones participantes</h3>
+          <div style="margin-top:1.25rem">
+            <div class="inst"><span class="inst__d"></span><div><h4 class="inst__n">IE Técnica Agropecuaria de Luruaco</h4><p class="inst__x">Sede principal de intervención. Institución de educación básica y media con aproximadamente 1.200 estudiantes. El proyecto trabaja con la totalidad del grado 10.° del énfasis en Tecnología. Conectividad institucional nula, verificada en campo.</p></div></div>
+            <div class="inst"><span class="inst__d" style="background:var(--water)"></span><div><h4 class="inst__n">Centro Social Don Bosco — Barranquilla</h4><p class="inst__x">Sede de articulación para actividades de socialización y encuentro con otras comunidades educativas de la Zona Caribe.</p></div></div>
+            <div class="inst"><span class="inst__d" style="background:var(--ink)"></span><div><h4 class="inst__n">UNAD — CCAV Puerto Colombia</h4><p class="inst__x">Centro Comunitario de Atención Virtual que coordina el proyecto. Adscrito a la Escuela de Ciencias Básicas, Tecnología e Ingeniería (ECBTI).</p></div></div>
+          </div>
+          <div class="card" style="margin-top:1.75rem;border-left:3px solid var(--datum)">
+            <span class="card__ix">Condición estructural</span>
+            <h4>Sin internet institucional</h4>
+            <p>La ausencia de conectividad estable en la IE Técnica Agropecuaria, corroborada durante la visita de campo del 17 de junio de 2026, es el principal condicionante operativo del proyecto. Cada jornada requiere internet portátil provisto por el equipo investigador, y cada actividad tiene una versión de respaldo sin conexión.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="wrap">
+      <p class="eyebrow">Registro audiovisual</p>
+      <h2>Galería de actividades de campo</h2>
+      <p class="lead" style="margin-bottom:2rem">Documentación fotográfica y audiovisual de las jornadas del proyecto. Las imágenes se publican con autorización de uso de imagen firmada por padres y acudientes.</p>
+      <div class="gal">
+        <figure class="gi" data-cap="Taller 0 — Dinámica «La Telaraña Digital» · 17 jun 2026"><span class="gi__ph">FOTOGRAFÍA 01</span></figure>
+        <figure class="gi" data-cap="Aplicación del Instrumento I₁ con internet portátil · 17 jun 2026"><span class="gi__ph">FOTOGRAFÍA 02</span></figure>
+        <figure class="gi" data-cap="Reconocimiento del plantel con el equipo investigador · 17 jun 2026"><span class="gi__ph">FOTOGRAFÍA 03</span></figure>
+        <figure class="gi" data-cap="Reflexión grupal sobre habilidades digitales del futuro"><span class="gi__ph">FOTOGRAFÍA 04</span></figure>
+        <figure class="gi" data-cap="Compartir de alimentos — cierre de la jornada de campo"><span class="gi__ph">FOTOGRAFÍA 05</span></figure>
+        <figure class="gi" data-cap="Registro audiovisual del Taller 0 · pieza de 3 minutos"><span class="gi__ph">VIDEO 01</span></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- EQUIPO                                              -->
+<!-- ══════════════════════════════════════════════════ -->
+<section class="view" id="v-equipo" aria-labelledby="h-eq">
+  <div class="sec sec--pap">
+    <div class="wrap">
+      <p class="eyebrow">Equipo investigador</p>
+      <h2 id="h-eq">Quiénes hacen el proyecto</h2>
+      <p class="lead" style="margin-bottom:2.5rem">Cinco integrantes entre docentes investigadores, egresado y estudiante del Semillero PAE. Cada uno coordina un módulo del programa formativo.</p>
+
+      <div class="grid g3">
+        <article class="pers">
+          <div class="pers__av dt">PG</div>
+          <h3 class="pers__n">Pablo Emilio Gutiérrez Duncan</h3>
+          <span class="pers__r">Investigador Principal · Módulo 2</span>
+          <p class="pers__x">Docente investigador de la UNAD, Zona Caribe, Escuela de Ciencias Básicas, Tecnología e Ingeniería. Coordina el proyecto y el módulo de Pensamiento Computacional Aplicado.</p>
+        </article>
+        <article class="pers">
+          <div class="pers__av">LM</div>
+          <h3 class="pers__n">Laura Marcela Maza Ramírez</h3>
+          <span class="pers__r">Coinvestigadora · Módulo 1</span>
+          <p class="pers__x">Responsable del diseño e implementación del módulo de Competencias Digitales y Diagnóstico Participativo, y autora principal de la cartilla del Módulo 1.</p>
+        </article>
+        <article class="pers">
+          <div class="pers__av">JO</div>
+          <h3 class="pers__n">Jorge Ospino Portillo</h3>
+          <span class="pers__r">Coinvestigador · Módulo 3</span>
+          <p class="pers__x">A cargo del módulo de Alfabetización en Datos y Ciencia de Datos, la dimensión con mayor brecha diagnóstica del grupo.</p>
+        </article>
+        <article class="pers">
+          <div class="pers__av">KS</div>
+          <h3 class="pers__n">Kaljeinz Ricardo Soto Ortiz</h3>
+          <span class="pers__r">Egresado Semilla · Módulo 5</span>
+          <p class="pers__x">Coordina el módulo de Liderazgo, Participación Comunitaria y Socialización, incluida la organización de la Feria «Voces, Datos y Acción».</p>
+        </article>
+        <article class="pers">
+          <div class="pers__av">ND</div>
+          <h3 class="pers__n">Natalia Judith Duncan Altamar</h3>
+          <span class="pers__r">Estudiante Semilla · Módulo 4</span>
+          <p class="pers__x">Coordina el módulo de Habilidades Investigativas y Proyectos de Intervención, desarrollado por todo el equipo.</p>
+        </article>
+        <article class="pers" style="border-style:dashed;background:transparent">
+          <div class="pers__av" style="background:transparent;border:1.5px dashed var(--contour);color:var(--tx-3)">22</div>
+          <h3 class="pers__n">Estudiantes participantes</h3>
+          <span class="pers__r">IE Técnica Agropecuaria · Grado 10.°</span>
+          <p class="pers__x">La totalidad del énfasis en Tecnología. Coinvestigadores de su propio territorio: ellos definen las problemáticas, recolectan los datos y proponen las soluciones.</p>
+        </article>
+      </div>
+
+      <hr class="hr">
+      <div class="grid g3">
+        <div><h4>Grupo de investigación</h4><p style="font-size:.9375rem">GIUC — Grupo de Investigación en Innovación, Uso y Cultura Tecnológica. Zona Caribe.</p></div>
+        <div><h4>Semillero</h4><p style="font-size:.9375rem">PAE — Semillero de investigación adscrito a la ECBTI, con vinculación de estudiantes y egresados.</p></div>
+        <div><h4>Escuela</h4><p style="font-size:.9375rem">ECBTI — Escuela de Ciencias Básicas, Tecnología e Ingeniería de la UNAD.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- CONTACTO                                            -->
+<!-- ══════════════════════════════════════════════════ -->
+<section class="view" id="v-contacto" aria-labelledby="h-cont">
+  <div class="sec sec--pap">
+    <div class="wrap">
+      <div class="grid g2" style="gap:3.5rem;align-items:start">
+        <div>
+          <p class="eyebrow">Contacto</p>
+          <h2 id="h-cont">Escríbanos</h2>
+          <p class="lead" style="margin-bottom:2rem">Para consultas académicas, solicitudes de material, propuestas de vinculación institucional o interés en replicar el programa en otra institución educativa.</p>
+
+          <form class="form" id="cform" novalidate>
+            <div class="f2">
+              <div class="fr"><label for="c-nom">Nombre completo</label><input id="c-nom" name="nombre" type="text" required autocomplete="name"></div>
+              <div class="fr"><label for="c-org">Institución u organización</label><input id="c-org" name="org" type="text" autocomplete="organization"></div>
+            </div>
+            <div class="f2">
+              <div class="fr"><label for="c-mail">Correo electrónico</label><input id="c-mail" name="correo" type="email" required autocomplete="email"></div>
+              <div class="fr">
+                <label for="c-mot">Motivo</label>
+                <select id="c-mot" name="motivo" required>
+                  <option value="">Seleccione un motivo</option>
+                  <option>Consulta académica sobre el proyecto</option>
+                  <option>Solicitud de materiales o recursos</option>
+                  <option>Propuesta de vinculación institucional</option>
+                  <option>Interés en replicar el programa</option>
+                  <option>Prensa y divulgación</option>
+                  <option>Otro</option>
+                </select>
+              </div>
+            </div>
+            <div class="fr"><label for="c-msj">Mensaje</label><textarea id="c-msj" name="mensaje" required placeholder="Cuéntenos en qué podemos ayudarle."></textarea></div>
+            <div><button class="btn" type="submit">Enviar mensaje</button></div>
+            <p class="note" id="cnote" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+
+        <div>
+          <p class="eyebrow">Datos institucionales</p>
+          <h3>Coordinación del proyecto</h3>
+          <div class="card" style="margin-bottom:1rem">
+            <span class="card__ix">Investigador Principal</span>
+            <h4>Pablo Emilio Gutiérrez Duncan</h4>
+            <p style="font-family:var(--f-mono);font-size:.8125rem;margin-top:.6rem">pablo.gutierrez@unad.edu.co</p>
+          </div>
+          <div class="card" style="margin-bottom:1rem">
+            <span class="card__ix">Sede</span>
+            <h4>UNAD · CCAV Puerto Colombia</h4>
+            <p style="font-size:.9rem;margin-top:.5rem">Zona Caribe · Escuela de Ciencias Básicas, Tecnología e Ingeniería · Puerto Colombia, Atlántico, Colombia.</p>
+          </div>
+          <div class="card">
+            <span class="card__ix">Código del proyecto</span>
+            <h4 style="font-family:var(--f-mono);font-size:.9375rem;letter-spacing:.02em">PI179ZCARECBTIECEDU2026</h4>
+            <p style="font-size:.9rem;margin-top:.5rem">Convocatoria N.° 14 UNAD 2025 · Grupo GIUC · Semillero PAE.</p>
+          </div>
+
+          <h3 style="margin-top:2.5rem">Próximos eventos</h3>
+          <div class="tl" style="margin-top:1.25rem">
+            <div class="tl__i now"><span class="tl__d">31 JUL 2026</span><span class="tl__t">Entrega de diseño editorial</span><p class="tl__x">Archivos finales de la cartilla y los pendones del Módulo 1.</p></div>
+            <div class="tl__i"><span class="tl__d">AGO 2026</span><span class="tl__t">Apertura del Módulo 1</span><p class="tl__x">Primera sesión con los 22 estudiantes en Luruaco.</p></div>
+            <div class="tl__i"><span class="tl__d">MAR 2027</span><span class="tl__t">Feria «Voces, Datos y Acción»</span><p class="tl__x">Socialización pública de los proyectos de intervención comunitaria.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ═══ PIE ═══ -->
+<footer class="ft">
+  <div class="wrap">
+    <div class="ft__g">
+      <div>
+        <h4>Transforma DataLab</h4>
+        <p>Programa formativo en pensamiento computacional y ciencia de datos para la transformación social. Un proyecto de investigación de la Universidad Nacional Abierta y a Distancia, Zona Caribe.</p>
+        <div class="socs">
+          <a class="soc" href="#" aria-label="Facebook del proyecto">Fb</a>
+          <a class="soc" href="#" aria-label="Instagram del proyecto">Ig</a>
+          <a class="soc" href="#" aria-label="X del proyecto">X</a>
+          <a class="soc" href="#" aria-label="YouTube del proyecto">Yt</a>
+          <a class="soc" href="#" aria-label="LinkedIn del proyecto">In</a>
+        </div>
+      </div>
+      <div>
+        <h4>Navegación</h4>
+        <ul>
+          <li><a href="#programa" data-go="programa">Programa formativo</a></li>
+          <li><a href="#recursos" data-go="recursos">Repositorio de recursos</a></li>
+          <li><a href="#resultados" data-go="resultados">Resultados</a></li>
+          <li><a href="#publicaciones" data-go="publicaciones">Publicaciones</a></li>
+          <li><a href="#territorio" data-go="territorio">Territorio y galería</a></li>
+          <li><a href="#equipo" data-go="equipo">Equipo investigador</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Institucional</h4>
+        <ul>
+          <li><a href="https://www.unad.edu.co" target="_blank" rel="noopener">UNAD</a></li>
+          <li><a href="#" >Zona Caribe</a></li>
+          <li><a href="#">Grupo GIUC</a></li>
+          <li><a href="#">Semillero PAE</a></li>
+          <li><a href="#contacto" data-go="contacto">Contacto</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ft__b">
+      <span>© 2026 Universidad Nacional Abierta y a Distancia — UNAD · Todos los derechos reservados</span>
+      <span>PI179ZCARECBTIECEDU2026 · CC BY-NC-SA 4.0</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+
+/* ═══ DATOS DEL PROYECTO ═══════════════════════════ */
+
+var MODULOS = [
+  {
+    id:'m1', n:'1', dim:'Dimensión A', pct:'68,3%',
+    titulo:'Competencias Digitales y Diagnóstico Participativo',
+    meta:'Agosto 2026 · 1 mes · Laura Marcela Maza Ramírez',
+    desafio:'Crear un mapa digital colaborativo de una problemática real elegida por el grupo, sustentado con datos recolectados por los propios estudiantes.',
+    intro:'El diagnóstico mostró que el 72,7% del grupo ya conoce Canva pero solo el 4,5% ha usado Google Forms. El módulo arranca desde la herramienta conocida y migra progresivamente hacia las de producción colaborativa, que son la brecha real.',
+    ras:[
+      ['RA 1.1','Utiliza herramientas digitales básicas para organizar y comunicar información académica con autonomía.'],
+      ['RA 1.2','Evalúa la confiabilidad de fuentes digitales aplicando criterios de verificación.'],
+      ['RA 1.3','Aplica medidas de seguridad digital para proteger su información personal.'],
+      ['RA 1.4','Crea contenido digital para comunicar el problema comunitario elegido por el grupo.'],
+      ['RA 1.5','Utiliza plataformas colaborativas en la nube para trabajar en equipo y recolectar datos.']
+    ],
+    ses:[
+      ['①','Gran Idea','¿Quién soy digitalmente?'],
+      ['②','Pregunta Esencial','¿Cómo lo documento?'],
+      ['③','Desafío','Diseño del mapa'],
+      ['④','Actividades','Datos y Drive'],
+      ['⑤','Solución','Presentación pública']
+    ],
+    tools:['Canva','Google Docs','Google Slides','Google Drive','Google Forms','Google My Maps'],
+    dls:[
+      ['DOCX','Cartilla del estudiante — «Tu Territorio en Datos»','20 páginas · autodirigida · v1.0'],
+      ['DOCX','Referencias bibliográficas del Módulo 1','17 fuentes en APA 7'],
+      ['GS','Formulario de autoevaluación — Google Apps Script','44 preguntas en 8 secciones'],
+      ['PDF','Pendón 1 — Indicaciones del módulo','80 × 200 cm · para aula'],
+      ['PDF','Pendón 2 — Cronograma autodirigido','80 × 200 cm · 4 semanas']
+    ]
+  },
+  {
+    id:'m2', n:'2', dim:'Dimensión C', pct:'66,5%',
+    titulo:'Pensamiento Computacional Aplicado',
+    meta:'Septiembre 2026 · 1 mes · Pablo E. Gutiérrez Duncan',
+    desafio:'Construir un proyecto en Scratch que modele algorítmicamente la solución al problema comunitario que el grupo eligió en el Módulo 1.',
+    intro:'El ítem de programación visual obtuvo 2,23 sobre 5 —el más bajo de toda la prueba— y el 91% del grupo nunca ha usado Scratch. Por eso el módulo reserva dos sesiones de exploración libre antes del desafío formal, sin presión de producto.',
+    ras:[
+      ['RA 2.1','Descompone el problema comunitario elegido en subproblemas manejables.'],
+      ['RA 2.2','Diseña algoritmos usando diagramas de flujo o pseudocódigo comprensible.'],
+      ['RA 2.3','Identifica patrones y regularidades para simplificar la solución algorítmica.'],
+      ['RA 2.4','Crea un proyecto funcional en Scratch que aborda parte de la solución.'],
+      ['RA 2.5','Detecta y corrige errores documentando el proceso de depuración.']
+    ],
+    ses:[
+      ['①','Gran Idea','Los cuatro pilares'],
+      ['②','Pregunta Esencial','De la observación al algoritmo'],
+      ['③','Desafío','Exploración libre en Scratch'],
+      ['④','Actividades','Construcción del proyecto'],
+      ['⑤','Solución','Depuración entre pares']
+    ],
+    tools:['Scratch','Blockly','Code.org','Draw.io','Google Slides'],
+    dls:[
+      ['DOCX','Cartilla del Módulo 2','En diseño editorial'],
+      ['PDF','Guía de diagramas de flujo','Simbología básica para el aula'],
+      ['PDF','Diario de depuración — plantilla','Registro estructurado de errores']
+    ]
+  },
+  {
+    id:'m3', n:'3', dim:'Dimensión D', pct:'57,5%', crit:true,
+    titulo:'Alfabetización en Datos y Ciencia de Datos',
+    meta:'Octubre–Noviembre 2026 · 1 mes · Jorge Ospino Portillo',
+    desafio:'Recorrer el ciclo completo del dato sobre la problemática del grupo: recolectar, limpiar, analizar, visualizar y comunicar hallazgos con recomendaciones.',
+    intro:'Es la dimensión más débil del grupo y la única en nivel Básico. Reconocer sesgos obtuvo 2,59 y distinguir correlación de causalidad 2,64 —conceptos que el currículo colombiano no aborda en educación media. Todos los cálculos del módulo responden preguntas reales sobre el problema propio; nunca estadística abstracta.',
+    ras:[
+      ['RA 3.1','Diseña y aplica un formulario digital para recolectar datos sobre la problemática elegida.'],
+      ['RA 3.2','Organiza y limpia el conjunto de datos identificando valores atípicos y errores.'],
+      ['RA 3.3','Calcula e interpreta estadísticas descriptivas con los datos reales del grupo.'],
+      ['RA 3.4','Construye visualizaciones pertinentes justificando la selección de cada gráfica.'],
+      ['RA 3.5','Elabora un informe de hallazgos con recomendaciones basadas en evidencia.']
+    ],
+    ses:[
+      ['①','Gran Idea','¿Para qué sirven los datos?'],
+      ['②','Pregunta Esencial','Diseño del instrumento'],
+      ['③','Desafío','Recolección y limpieza'],
+      ['④','Actividades','Estadística y visualización'],
+      ['⑤','Solución','Informe ante la comunidad']
+    ],
+    tools:['Google Forms','Google Sheets','Datawrapper','Canva','KoboToolbox'],
+    dls:[
+      ['DOCX','Cartilla del Módulo 3','En diseño curricular'],
+      ['XLSX','Plantilla de limpieza de datos','Con funciones precargadas'],
+      ['PDF','Fichas: dato / interpretación / conclusión','Actividad lúdica para el aula']
+    ]
+  },
+  {
+    id:'m4', n:'4', dim:'Dimensión B', pct:'66,1%',
+    titulo:'Habilidades Investigativas y Proyectos de Intervención',
+    meta:'Noviembre–Diciembre 2026 · 1 mes · Equipo · coord. Natalia Duncan',
+    desafio:'Diseñar y pilotear un proyecto de intervención comunitaria sobre la problemática del grupo, sustentado en los datos analizados en el Módulo 3.',
+    intro:'Formular preguntas investigables obtuvo 2,64 —la brecha más crítica de la dimensión— mientras la ética investigativa alcanzó 4,05. Los estudiantes saben observar problemas con precisión pero no formularlos en lenguaje académico. El módulo trabaja esa traducción con tres o cuatro rondas de reformulación.',
+    ras:[
+      ['RA 4.1','Formula una pregunta de investigación acotada a partir de los datos del Módulo 3.'],
+      ['RA 4.2','Diseña una propuesta de intervención con objetivo, metodología, cronograma e indicadores.'],
+      ['RA 4.3','Recolecta y sistematiza evidencias del proceso de implementación.'],
+      ['RA 4.4','Diferencia datos observables, interpretaciones y conclusiones en los resultados.'],
+      ['RA 4.5','Elabora un informe de investigación con estructura académica básica.']
+    ],
+    ses:[
+      ['①','Gran Idea','Del hallazgo a la pregunta'],
+      ['②','Pregunta Esencial','Diseño de la propuesta'],
+      ['③','Desafío','Preparación del piloto'],
+      ['④','Actividades','Implementación y bitácora'],
+      ['⑤','Solución','Informe y presentación']
+    ],
+    tools:['Google Docs','Diagrama de Gantt','Bitácora de campo','Formularios de observación'],
+    dls:[
+      ['DOCX','Cartilla del Módulo 4','En diseño curricular'],
+      ['PDF','Fichas de formulación SMART','Para el taller de preguntas'],
+      ['DOCX','Plantilla de propuesta de intervención','Con indicadores de impacto']
+    ]
+  },
+  {
+    id:'m5', n:'5', dim:'Dimensión E', pct:'67,1%',
+    titulo:'Liderazgo, Participación Comunitaria y Socialización',
+    meta:'Enero–Marzo 2027 · 3 meses · Kaljeinz Ricardo Soto Ortiz',
+    desafio:'Organizar y ejecutar la Feria «Voces, Datos y Acción»: socialización pública de los proyectos comunitarios ante la comunidad educativa y local.',
+    intro:'Es la dimensión más polarizada del grupo: coexisten estudiantes con 47 sobre 50 y otros con 13. Por eso los roles de liderazgo rotan entre sesiones. El conocimiento de los ODS obtuvo 2,68, así que se introducen de forma invertida: cada grupo parte de su propio proyecto para identificar qué ODS lo describe.',
+    ras:[
+      ['RA 5.1','Comunica los hallazgos del proyecto de forma clara y adaptada a la comunidad.'],
+      ['RA 5.2','Ejerce un rol de liderazgo en la organización de la Feria.'],
+      ['RA 5.3','Diseña el póster académico y la presentación multimodal del proyecto.'],
+      ['RA 5.4','Reflexiona críticamente sobre su proceso de aprendizaje en los cinco módulos.'],
+      ['RA 5.5','Conecta el proyecto propio con los ODS pertinentes y las políticas públicas locales.']
+    ],
+    ses:[
+      ['MES 1','Formación','Comunicación, liderazgo y ODS'],
+      ['MES 2','Producción','Póster, presentación y ensayos'],
+      ['MES 3','Ejecución','Feria y portafolio final'],
+      ['—','—','—'],
+      ['—','—','—']
+    ],
+    tools:['Canva','Google Slides','Google Sites','Video · celular'],
+    dls:[
+      ['DOCX','Cartilla del Módulo 5','En diseño curricular'],
+      ['PDF','Plantilla de póster académico','Formato Feria'],
+      ['PDF','Guía del portafolio reflexivo','Cierre de los 5 módulos']
+    ]
+  }
+];
+
+var RECURSOS = [
+  ['DOCX','Cartilla Módulo 1 — «Tu Territorio en Datos»','Cartilla autodirigida de 20 páginas · Agosto 2026','cartilla'],
+  ['DOCX','Referencias bibliográficas del Módulo 1','17 fuentes en APA 7 con notas de uso','cartilla'],
+  ['GS','Instrumento I₁ — Encuesta Diagnóstica de Competencias','50 ítems Likert · 5 dimensiones · Google Apps Script','instrumento'],
+  ['GS','Instrumento I₂ — Contexto y Voz del Estudiante','19 preguntas mixtas · 4 secciones','instrumento'],
+  ['GS','Autoevaluación del Módulo 1','44 preguntas en 8 secciones · Google Forms','instrumento'],
+  ['PDF','Instrumento I₃ — Rúbrica de Observación Docente','50 indicadores en 4 niveles','instrumento'],
+  ['DOCX','Esquema de Desarrollo Curricular por Módulo v2.0','15 páginas · 5 módulos · 25 RA · ajustado al diagnóstico','curricular'],
+  ['DOCX','Observaciones para el diseño de cartillas','Extensión, duración, paso a paso y cronograma por RA','curricular'],
+  ['DOCX','Informe de Caracterización Diagnóstica','36 páginas · 12 figuras estadísticas · junio 2026','informe'],
+  ['XLSX','Análisis diagnóstico — base de datos','5 hojas · KPIs, datos I₁, frecuencias I₂','informe'],
+  ['DOCX','Informe de visita — Taller 0','Jornada del 17 de junio de 2026 en Luruaco','informe'],
+  ['PDF','Plantilla de infografía en papel','Anexo A · para trabajo sin conectividad','apoyo'],
+  ['PDF','Guía de criterios de calidad del mapa digital','Rúbrica de 5 criterios para el Módulo 1','apoyo'],
+  ['PDF','Tabla de íconos y convenciones de las cartillas','Sistema visual del programa','apoyo']
+];
+
+var DIMS = [
+  ['A — Competencias Digitales','34,1 / 50',68.3,'En desarrollo',false],
+  ['B — Habilidades Investigativas','33,1 / 50',66.1,'En desarrollo · σ = 8,6',false],
+  ['C — Pensamiento Computacional','33,2 / 50',66.5,'En desarrollo',false],
+  ['D — Ciencia de Datos','28,7 / 50',57.5,'Básico · brecha crítica',true],
+  ['E — Liderazgo y Participación','33,6 / 50',67.1,'En desarrollo · σ = 9,1',false]
+];
+
+/* ═══ NAVEGACIÓN ═══════════════════════════════════ */
+
+var views = document.querySelectorAll('.view');
+var navBtns = document.querySelectorAll('.nav__b');
+var nav = document.getElementById('nav');
+var burger = document.getElementById('burger');
+
+function go(id, push){
+  var target = document.getElementById('v-' + id);
+  if(!target) return;
+  views.forEach(function(v){ v.classList.remove('active'); });
+  target.classList.add('active');
+  navBtns.forEach(function(b){
+    if(b.dataset.go === id){ b.setAttribute('aria-current','page'); }
+    else { b.removeAttribute('aria-current'); }
+  });
+  nav.classList.remove('open');
+  burger.setAttribute('aria-expanded','false');
+  window.scrollTo({top:0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  if(push !== false && location.hash !== '#' + id){ history.pushState(null,'','#'+id); }
+  var h = target.querySelector('h1,h2');
+  if(h){ h.setAttribute('tabindex','-1'); h.focus({preventScroll:true}); }
+  if(id === 'resultados'){ setTimeout(animBars, 180); }
+}
+
+document.addEventListener('click', function(e){
+  var t = e.target.closest('[data-go]');
+  if(!t) return;
+  e.preventDefault();
+  go(t.dataset.go);
+});
+
+burger.addEventListener('click', function(){
+  var open = nav.classList.toggle('open');
+  burger.setAttribute('aria-expanded', String(open));
+});
+
+window.addEventListener('popstate', function(){
+  go((location.hash || '#inicio').slice(1), false);
+});
+
+/* ═══ MÓDULOS ══════════════════════════════════════ */
+
+var mlist = document.getElementById('mlist');
+var mpans = document.getElementById('mpans');
+
+MODULOS.forEach(function(m, i){
+  var tab = document.createElement('button');
+  tab.className = 'mtab';
+  tab.setAttribute('role','tab');
+  tab.setAttribute('aria-selected', i===0 ? 'true':'false');
+  tab.setAttribute('aria-controls','pan-'+m.id);
+  tab.id = 'tab-'+m.id;
+  tab.innerHTML =
+    '<span class="mtab__d">'+m.n+'</span>'+
+    '<span><span class="mtab__n">'+m.titulo.split(' y ')[0].split(',')[0]+'</span>'+
+    '<span class="mtab__t">'+m.dim+' · '+m.pct+'</span></span>';
+  tab.addEventListener('click', function(){ selMod(m.id); });
+  mlist.appendChild(tab);
+
+  var pan = document.createElement('div');
+  pan.className = 'mpan' + (i===0 ? ' active':'');
+  pan.id = 'pan-'+m.id;
+  pan.setAttribute('role','tabpanel');
+  pan.setAttribute('aria-labelledby','tab-'+m.id);
+
+  var ras = m.ras.map(function(r){
+    return '<li class="ra"><span class="ra__c">'+r[0]+'</span><span>'+r[1]+'</span></li>';
+  }).join('');
+
+  var ses = m.ses.filter(function(s){ return s[0] !== '—'; }).map(function(s){
+    return '<div class="ph"><span class="ph__n">'+s[0]+'</span><span class="ph__t">'+s[1]+'</span><span class="ph__s">'+s[2]+'</span></div>';
+  }).join('');
+
+  var tools = m.tools.map(function(t){ return '<span class="tool">'+t+'</span>'; }).join('');
+
+  var dls = m.dls.map(function(d){
+    return '<a class="dl" href="#" onclick="return false"><span class="dl__t">'+d[0]+'</span>'+
+      '<span><span class="dl__n">'+d[1]+'</span><span class="dl__m">'+d[2]+'</span></span>'+
+      '<span class="dl__a" aria-hidden="true">↓</span></a>';
+  }).join('');
+
+  pan.innerHTML =
+    '<div class="mhead"><span class="mhead__m">Módulo '+m.n+' · '+m.meta+'</span>'+
+      '<h3>'+m.titulo+'</h3></div>'+
+    '<div class="chal"><span class="chal__l">Desafío central</span><p>'+m.desafio+'</p></div>'+
+    '<p style="font-size:.9375rem;color:var(--tx-2);margin-bottom:1.75rem">'+m.intro+'</p>'+
+    '<h4 style="font-family:var(--f-mono);font-size:.6875rem;letter-spacing:.12em;text-transform:uppercase;color:var(--tx-3);margin-bottom:.9rem">Resultados de aprendizaje</h4>'+
+    '<ul class="ras">'+ras+'</ul>'+
+    '<h4 style="font-family:var(--f-mono);font-size:.6875rem;letter-spacing:.12em;text-transform:uppercase;color:var(--tx-3);margin-bottom:.9rem">Secuencia didáctica</h4>'+
+    '<div class="phz">'+ses+'</div>'+
+    '<h4 style="font-family:var(--f-mono);font-size:.6875rem;letter-spacing:.12em;text-transform:uppercase;color:var(--tx-3);margin-bottom:.9rem">Herramientas</h4>'+
+    '<div class="tools">'+tools+'</div>'+
+    '<h4 style="font-family:var(--f-mono);font-size:.6875rem;letter-spacing:.12em;text-transform:uppercase;color:var(--tx-3);margin-bottom:.9rem">Materiales del módulo</h4>'+
+    '<div class="dls">'+dls+'</div>';
+
+  mpans.appendChild(pan);
+});
+
+function selMod(id){
+  MODULOS.forEach(function(m){
+    var t = document.getElementById('tab-'+m.id);
+    var p = document.getElementById('pan-'+m.id);
+    var on = m.id === id;
+    t.setAttribute('aria-selected', String(on));
+    p.classList.toggle('active', on);
+  });
+}
+
+/* Navegación con teclado entre módulos */
+mlist.addEventListener('keydown', function(e){
+  var keys = ['ArrowDown','ArrowUp','ArrowLeft','ArrowRight','Home','End'];
+  if(keys.indexOf(e.key) < 0) return;
+  e.preventDefault();
+  var tabs = Array.prototype.slice.call(mlist.querySelectorAll('.mtab'));
+  var i = tabs.indexOf(document.activeElement);
+  if(i < 0) return;
+  var next = i;
+  if(e.key === 'ArrowDown' || e.key === 'ArrowRight') next = (i+1) % tabs.length;
+  if(e.key === 'ArrowUp'   || e.key === 'ArrowLeft')  next = (i-1+tabs.length) % tabs.length;
+  if(e.key === 'Home') next = 0;
+  if(e.key === 'End')  next = tabs.length-1;
+  tabs[next].focus();
+  tabs[next].click();
+});
+
+/* ═══ RECURSOS ═════════════════════════════════════ */
+
+var reslist = document.getElementById('reslist');
+
+function pintaRecursos(f){
+  reslist.innerHTML = RECURSOS.filter(function(r){
+    return f === 'all' || r[3] === f;
+  }).map(function(r){
+    return '<a class="dl" href="#" onclick="return false">'+
+      '<span class="dl__t">'+r[0]+'</span>'+
+      '<span><span class="dl__n">'+r[1]+'</span><span class="dl__m">'+r[2]+'</span></span>'+
+      '<span class="dl__a" aria-hidden="true">↓</span></a>';
+  }).join('');
+}
+pintaRecursos('all');
+
+document.querySelectorAll('.filt').forEach(function(b){
+  b.addEventListener('click', function(){
+    document.querySelectorAll('.filt').forEach(function(x){ x.setAttribute('aria-pressed','false'); });
+    b.setAttribute('aria-pressed','true');
+    pintaRecursos(b.dataset.f);
+  });
+});
+
+/* ═══ BARRAS DE DATOS ══════════════════════════════ */
+
+var bars = document.getElementById('bars');
+bars.innerHTML = DIMS.map(function(d){
+  return '<div><div class="bar__h"><span class="bar__n">'+d[0]+'</span>'+
+    '<span class="bar__v'+(d[4]?' crit':'')+'" style="'+(d[4]?'color:var(--datum)':'')+'">'+d[2].toString().replace('.',',')+'%</span></div>'+
+    '<div class="bar__tr"><div class="bar__fl'+(d[4]?' crit':'')+'" data-w="'+d[2]+'"></div></div>'+
+    '<span class="bar__c">'+d[1]+' · '+d[3]+'</span></div>';
+}).join('');
+
+function animBars(){
+  document.querySelectorAll('.bar__fl').forEach(function(f, i){
+    setTimeout(function(){ f.style.width = f.dataset.w + '%'; }, i*110);
+  });
+}
+
+/* ═══ FORMULARIO ═══════════════════════════════════ */
+
+var cform = document.getElementById('cform');
+var cnote = document.getElementById('cnote');
+
+cform.addEventListener('submit', function(e){
+  e.preventDefault();
+  var nom = document.getElementById('c-nom');
+  var mail = document.getElementById('c-mail');
+  var mot = document.getElementById('c-mot');
+  var msj = document.getElementById('c-msj');
+
+  cnote.className = 'note show';
+
+  if(!nom.value.trim()){
+    cnote.textContent = 'Falta el nombre. Escriba su nombre completo para poder responderle.';
+    cnote.style.background = 'var(--datum-lt)'; cnote.style.borderColor = 'rgba(181,25,90,.3)'; cnote.style.color = 'var(--datum)';
+    nom.focus(); return;
+  }
+  if(!mail.value.trim() || mail.value.indexOf('@') < 0){
+    cnote.textContent = 'El correo no es válido. Revise que incluya @ y el dominio.';
+    cnote.style.background = 'var(--datum-lt)'; cnote.style.borderColor = 'rgba(181,25,90,.3)'; cnote.style.color = 'var(--datum)';
+    mail.focus(); return;
+  }
+  if(!mot.value){
+    cnote.textContent = 'Seleccione un motivo para dirigir su mensaje a la persona indicada.';
+    cnote.style.background = 'var(--datum-lt)'; cnote.style.borderColor = 'rgba(181,25,90,.3)'; cnote.style.color = 'var(--datum)';
+    mot.focus(); return;
+  }
+  if(!msj.value.trim()){
+    cnote.textContent = 'El mensaje está vacío. Cuéntenos en qué podemos ayudarle.';
+    cnote.style.background = 'var(--datum-lt)'; cnote.style.borderColor = 'rgba(181,25,90,.3)'; cnote.style.color = 'var(--datum)';
+    msj.focus(); return;
+  }
+
+  cnote.style.background = 'var(--water-lt)';
+  cnote.style.borderColor = 'rgba(15,122,107,.28)';
+  cnote.style.color = 'var(--water)';
+  cnote.textContent = 'Mensaje enviado. El equipo del proyecto responde en un plazo de tres días hábiles al correo ' + mail.value.trim() + '.';
+  cform.reset();
+});
+
+/* ═══ ARRANQUE ═════════════════════════════════════ */
+
+var start = (location.hash || '#inicio').slice(1);
+if(document.getElementById('v-' + start)){ go(start, false); }
+
+})();
+</script>
+
+</body>
+</html>
